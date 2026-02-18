@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Maa Durga Divine Blessing</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: "Segoe UI", serif;
+      background: #000;
+      overflow: hidden;
+      color: #fff;
+    }
+
+    .page {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      transition: opacity 1.2s ease, transform 1.2s ease;
+    }
+
+    .hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.05);
+    }
+
+    /* FRONT PAGE */
+    #frontPage {
+      background:
+        radial-gradient(circle, rgba(255,180,80,0.25), transparent 60%),
+        url("durga_maa.jpg") center/contain no-repeat;
+      text-align: center;
+    }
+
+    #frontPage h1 {
+      font-size: 3rem;
+      text-shadow: 0 0 20px rgba(255,200,120,0.9);
+      margin-bottom: 20px;
+    }
+
+    #nameInput {
+      padding: 14px 18px;
+      font-size: 1.1rem;
+      border-radius: 30px;
+      border: none;
+      outline: none;
+      width: 260px;
+      text-align: center;
+    }
+
+    #enterBtn {
+      margin-top: 20px;
+      padding: 12px 36px;
+      font-size: 1.1rem;
+      border-radius: 30px;
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(135deg, #ffb347, #ff5f6d);
+      box-shadow: 0 0 20px rgba(255,120,120,0.6);
+    }
+
+    /* MAIN PAGE (IMAGE ADDED HERE) */
+    #mainPage {
+      background:
+        radial-gradient(circle, rgba(255,180,80,0.25), #000),
+        url("durga_maa.jpg") center/contain no-repeat;
+    }
+
+    /* GLOW */
+    .glow {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle, rgba(255,200,120,0.35), transparent 60%);
+      animation: glowPulse 4s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 0.8; }
+    }
+
+    /* BLESSING TEXT */
+    #blessingText {
+      position: absolute;
+      bottom: 40px;
+      width: 100%;
+      text-align: center;
+      font-size: 1.3rem;
+      letter-spacing: 1px;
+      text-shadow: 0 0 15px rgba(255,200,150,0.9);
+      opacity: 0;
+      animation: fadeIn 3s ease forwards;
+      animation-delay: 4s;
+    }
+
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+
+    /* PETALS */
+    .petal {
+      position: absolute;
+      top: -50px;
+      width: 30px;
+      height: 30px;
+      background: url("petal.png") center/contain no-repeat;
+      animation: fall linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(360deg);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="frontPage" class="page">
+    <h1>🙏 Maa Durga Blessings 🙏</h1>
+    <input id="nameInput" type="text" placeholder="Enter your name">
+    <button id="enterBtn">Receive Blessings</button>
+  </div>
+
+  <div id="mainPage" class="page hidden">
+    <div class="glow"></div>
+    <div id="blessingText"></div>
+  </div>
+
+  <script>
+    const frontPage = document.getElementById("frontPage");
+    const mainPage = document.getElementById("mainPage");
+    const enterBtn = document.getElementById("enterBtn");
+    const nameInput = document.getElementById("nameInput");
+    const blessingText = document.getElementById("blessingText");
+
+    let petalInterval = null;
+
+    enterBtn.onclick = () => {
+      const name = nameInput.value.trim();
+      if (!name) return;
+
+      frontPage.classList.add("hidden");
+      mainPage.classList.remove("hidden");
+
+      const message = `Bless you ${name} beta, success and shine in your life a lot!`;
+      blessingText.innerText = message;
+
+      speakBlessing(message);
+
+      if (!petalInterval) {
+        petalInterval = setInterval(createPetal, 600);
+      }
+    };
+    
+    function speakBlessing(text) {
+  const message = "Ashirvaad leti raho beta. " + text;
+
+  function speakWithFemaleVoice() {
+    const voices = speechSynthesis.getVoices();
+
+    // 1️⃣ Try Hindi female voices first
+    let femaleVoice = voices.find(v =>
+      v.lang === "hi-IN" &&
+      (
+        v.name.toLowerCase().includes("female") ||
+        v.name.toLowerCase().includes("zira") ||
+        v.name.toLowerCase().includes("kalpana")
+      )
+    );
+
+    // 2️⃣ If no Hindi female, fallback to English female (still motherly)
+    if (!femaleVoice) {
+      femaleVoice = voices.find(v =>
+        v.lang.startsWith("en") &&
+        (
+          v.name.toLowerCase().includes("female") ||
+          v.name.toLowerCase().includes("zira") ||
+          v.name.toLowerCase().includes("susan") ||
+          v.name.toLowerCase().includes("aria")
+        )
+      );
+    }
+
+    // 3️⃣ If STILL no female voice → stop (better than male)
+    if (!femaleVoice) {
+      alert("⚠️ No female voice available on this system.\nPlease use Chrome/Edge with Hindi female voice installed.");
+      return;
+    }
+
+    const utter = new SpeechSynthesisUtterance(message);
+    utter.voice = femaleVoice;
+    utter.rate = 0.8;
+    utter.pitch = 1.4;
+    utter.lang = femaleVoice.lang;
+
+    speechSynthesis.cancel();
+    speechSynthesis.speak(utter);
+  }
+
+  // Voices load asynchronously
+  if (speechSynthesis.getVoices().length === 0) {
+    speechSynthesis.onvoiceschanged = speakWithFemaleVoice;
+  } else {
+    speakWithFemaleVoice();
+  }
+}
+    function createPetal() {
+      const petal = document.createElement("div");
+      petal.className = "petal";
+      petal.style.left = Math.random() * window.innerWidth + "px";
+      petal.style.animationDuration = 6 + Math.random() * 6 + "s";
+      document.body.appendChild(petal);
+      setTimeout(() => petal.remove(), 12000);
+    }
+  </script>
+
+</body>
+</html>
